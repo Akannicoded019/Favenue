@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Confirmed — Fashion Avenue</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="css/style.css">
+<header class="header">
+  <div class="header-top">Free Shipping on Orders Over $250</div>
+  <div class="header-main">
+    <a href="index.html" class="logo"><img src="images/logo.jpeg" alt="Fashion Avenue" class="logo-img">Fashion Avenue</a>
+    <nav class="nav" id="nav">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="shop.html" class="nav-link">Shop</a>
+      <a href="cart.html" class="nav-link">Cart</a>
+    </nav>
+    <div class="nav-actions">
+      <a href="cart.html" class="nav-icon" title="Cart">&#128722;<span class="cart-count" style="display:none">0</span></a>
+    </div>
+  </div>
+</header>
+
+<section style="padding:4rem 0;text-align:center;">
+  <div class="container" id="confirmation-content">
+    <p>Loading order details...</p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom"><span>&copy; 2026 Fashion Avenue. All rights reserved.</span></div>
+  </div>
+</footer>
+
+<script src="js/auth.js"></script>
+<script src="js/store.js"></script>
+<script>
+  FA_AUTH.requireAuth();
+  async function renderConfirmation() {
+    var params = new URLSearchParams(window.location.search);
+    var orderId = params.get('id');
+    var orders = await FASHION_AVENUE.refreshOrders();
+    var order = orders.find(function(o) { return o.id === orderId; });
+
+    var container = document.getElementById('confirmation-content');
+    if (!order) {
+      container.innerHTML = '<div style="padding:3rem;"><h2>Order Not Found</h2><p style="color:var(--gray);margin:1rem 0;">We couldn\'t find that order.</p><a href="shop.html" class="btn btn-primary">Shop Now</a></div>';
+      return;
+    }
+
+    var itemsHtml = '';
+    order.items.forEach(function(item) {
+      itemsHtml += '<div style="display:flex;gap:1rem;padding:0.8rem 0;border-bottom:1px solid var(--gray-light);text-align:left;align-items:center;">'
+        + '<img src="' + item.image + '" alt="' + item.name + '" style="width:60px;height:75px;object-fit:cover;border-radius:4px;">'
+        + '<div><strong>' + item.name + '</strong><br><span style="font-size:0.85rem;color:var(--gray);">Size: ' + item.size + ' × ' + item.qty + '</span></div>'
+        + '<span style="margin-left:auto;font-weight:600;">' + FASHION_AVENUE.formatPrice(item.price * item.qty) + '</span>'
+        + '</div>';
+    });
+
+    container.innerHTML =
+      '<div style="max-width:600px;margin:0 auto;">'
+      + '<div style="font-size:3rem;margin-bottom:1rem;">&#10003;</div>'
+      + '<h1 style="font-size:2rem;margin-bottom:0.5rem;">Order Confirmed!</h1>'
+      + '<p style="color:var(--gray);margin-bottom:0.3rem;">Thank you for your purchase, ' + order.customer.firstName + '.</p>'
+      + '<p style="color:var(--gray);margin-bottom:0.3rem;">Order ID: <strong>' + order.id + '</strong></p>'
+      + '<p style="color:var(--gray);margin-bottom:1.5rem;">Status: <span style="color:var(--gold);font-weight:600;">' + order.status + '</span></p>'
+      + '<div style="background:var(--off-white);border-radius:var(--radius-lg);padding:1.5rem;margin-bottom:1.5rem;">'
+      + '<h3 style="font-size:1rem;margin-bottom:1rem;">Order Items</h3>'
+      + itemsHtml
+      + '<div style="display:flex;justify-content:space-between;padding-top:1rem;margin-top:0.5rem;border-top:2px solid var(--black);font-weight:700;font-size:1.1rem;">'
+      + '<span>Total</span><span>' + FASHION_AVENUE.formatPrice(order.total) + '</span></div>'
+      + '</div>'
+      + '<div style="text-align:left;background:var(--off-white);border-radius:var(--radius-lg);padding:1.5rem;margin-bottom:1.5rem;">'
+      + '<h3 style="font-size:1rem;margin-bottom:0.8rem;">Shipping To</h3>'
+      + '<p style="font-size:0.9rem;">' + order.customer.firstName + ' ' + order.customer.lastName + '<br>'
+      + order.customer.address + '<br>'
+      + order.customer.city + ', ' + order.customer.state + ' ' + order.customer.zip + '<br>'
+      + order.customer.country + '</p>'
+      + '</div>'
+      + '<a href="shop.html" class="btn btn-primary">Continue Shopping</a>'
+      + '<a href="index.html" class="btn btn-outline" style="margin-left:0.5rem;">Home</a>'
+      + '</div>';
+  }
+
+  renderConfirmation();
+</script>
+</body>
+</html>

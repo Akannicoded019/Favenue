@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Fashion Avenue</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="login-page">
+    <div class="login-card">
+      <a href="index.html" class="logo"><img src="images/logo.jpeg" alt="Fashion Avenue" class="logo-img">Fashion Avenue</a>
+      <h2>Welcome</h2>
+      <p class="subtitle">Sign in to your account or create one</p>
+
+      <div class="login-tabs">
+        <button class="active" onclick="switchTab('login')" id="tab-login-btn">Sign In</button>
+        <button onclick="switchTab('register')" id="tab-register-btn">Register</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form class="login-form" id="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="login-email" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" required>
+        </div>
+        <div class="error-msg" id="login-error"></div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In</button>
+        <p class="login-footer">Don't have an account? <a href="#" onclick="switchTab('register');return false;" style="color:var(--gold);font-weight:600;">Register</a></p>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form class="login-form" id="register-form" onsubmit="handleRegister(event)" style="display:none;">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="reg-name" placeholder="Your name" required>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="reg-email" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="reg-password" placeholder="Min 6 characters" minlength="6" required>
+        </div>
+        <div class="error-msg" id="register-error"></div>
+        <div class="success-msg" id="register-success"></div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Create Account</button>
+        <p class="login-footer">Already have an account? <a href="#" onclick="switchTab('login');return false;" style="color:var(--gold);font-weight:600;">Sign In</a></p>
+      </form>
+
+      <div class="login-footer" style="margin-top:1rem;border-top:1px solid var(--gray-light);padding-top:1rem;">
+        <small>Admin: admin@fashionavenue.com / admin123</small>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script>
+    var redirect = new URLSearchParams(window.location.search).get('redirect') || 'index.html';
+
+    // Check if already logged in — redirect to home or the requested page
+    if (FA_AUTH.isLoggedIn()) {
+      window.location.href = redirect;
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tab-login-btn').classList.toggle('active', tab === 'login');
+      document.getElementById('tab-register-btn').classList.toggle('active', tab === 'register');
+      document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
+      document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+      document.getElementById('login-error').textContent = '';
+      document.getElementById('register-error').textContent = '';
+      document.getElementById('register-success').textContent = '';
+    }
+
+    async function handleLogin(event) {
+      event.preventDefault();
+      var email = document.getElementById('login-email').value;
+      var password = document.getElementById('login-password').value;
+      var result = await FA_AUTH.login(email, password);
+      if (result.success) {
+        window.location.href = redirect;
+      } else {
+        document.getElementById('login-error').textContent = result.error;
+      }
+    }
+
+    async function handleRegister(event) {
+      event.preventDefault();
+      var name = document.getElementById('reg-name').value;
+      var email = document.getElementById('reg-email').value;
+      var password = document.getElementById('reg-password').value;
+      var result = await FA_AUTH.register(email, password, name);
+      if (result.success) {
+        document.getElementById('register-success').textContent = 'Account created! Redirecting...';
+        setTimeout(function() { window.location.href = redirect; }, 800);
+      } else {
+        document.getElementById('register-error').textContent = result.error;
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orders — Admin — Fashion Avenue</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="admin-body">
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <a href="../index.html" class="logo" style="color:var(--gold);font-size:1.3rem;">Fashion Avenue</a>
+    <nav class="admin-nav">
+      <a href="index.html">Dashboard</a>
+      <a href="products.html">Products</a>
+      <a href="orders.html" class="active">Orders</a>
+      <a href="../index.html" style="margin-top:1.5rem;opacity:0.5;">← Back to Store</a>
+    </nav>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>Orders</h1>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="data-table">
+        <thead>
+          <tr><th>Order ID</th><th>Customer</th><th>Email</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="orders-table"></tbody>
+      </table>
+    </div>
+    <p id="no-orders" style="text-align:center;padding:3rem;color:var(--gray);display:none;">No orders yet.</p>
+
+    <!-- Order Detail Modal -->
+    <div class="modal-overlay" id="order-modal">
+      <div class="modal" style="max-width:650px;">
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+        <div id="order-detail-content"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../js/auth.js"></script>
+<script src="../js/store.js"></script>
+<script>
+  if (FA_AUTH.requireAdmin()) {
+    async function renderOrders() {
+      var orders = await FASHION_AVENUE.refreshOrders();
+      var tbody = document.getElementById('orders-table');
+      tbody.innerHTML = '';
+
+      if (orders.length === 0) {
+        document.getElementById('no-orders').style.display = 'block';
+        return;
+      }
+      document.getElementById('no-orders').style.display = 'none';
+
+      orders.forEach(function(o) {
+        var date = new Date(o.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        var statusColor = o.status === 'Delivered' ? '#22c55e' : o.status === 'Cancelled' ? '#dc2626' : '#C8A84E';
+        var row = document.createElement('tr');
+        row.innerHTML =
+          '<td><strong>' + o.id + '</strong></td>'
+          + '<td>' + o.customer.firstName + ' ' + o.customer.lastName + '</td>'
+          + '<td>' + o.customer.email + '</td>'
+          + '<td>' + o.items.length + '</td>'
+          + '<td>' + FASHION_AVENUE.formatPrice(o.total) + '</td>'
+          + '<td><span style="color:' + statusColor + ';font-weight:600;">' + o.status + '</span></td>'
+          + '<td>' + date + '</td>'
+          + '<td style="display:flex;gap:0.4rem;flex-wrap:wrap;">'
+          + '<button class="btn btn-sm btn-outline" onclick="viewOrder(\'' + o.id + '\')">View</button>'
+          + '<select onchange="changeStatus(\'' + o.id + '\', this.value)" style="padding:0.3rem 0.5rem;border-radius:4px;font-size:0.78rem;">'
+          + '<option value="">Status...</option>'
+          + '<option value="Confirmed">Confirmed</option>'
+          + '<option value="Processing">Processing</option>'
+          + '<option value="Shipped">Shipped</option>'
+          + '<option value="Delivered">Delivered</option>'
+          + '<option value="Cancelled">Cancelled</option>'
+          + '</select>'
+          + '</td>';
+        tbody.appendChild(row);
+      });
+    }
+
+    async function changeStatus(orderId, newStatus) {
+      if (!newStatus) return;
+      await FASHION_AVENUE.updateOrderStatus(orderId, newStatus);
+      FASHION_AVENUE.showToast('Order ' + orderId + ' → ' + newStatus);
+      renderOrders();
+    }
+
+    function viewOrder(orderId) {
+      var orders = FASHION_AVENUE.getOrders();
+      var order = orders.find(function(o) { return o.id === orderId; });
+      if (!order) return;
+
+      var itemsHtml = '';
+      order.items.forEach(function(item) {
+        itemsHtml += '<div style="display:flex;gap:1rem;padding:0.6rem 0;border-bottom:1px solid var(--gray-light);align-items:center;">'
+          + '<img src="' + item.image + '" alt="' + item.name + '" style="width:50px;height:65px;object-fit:cover;border-radius:4px;">'
+          + '<div style="flex:1;"><strong>' + item.name + '</strong><br><span style="font-size:0.8rem;color:var(--gray);">Size: ' + item.size + ' × ' + item.qty + '</span></div>'
+          + '<span style="font-weight:600;">' + FASHION_AVENUE.formatPrice(item.price * item.qty) + '</span>'
+          + '</div>';
+      });
+
+      document.getElementById('order-detail-content').innerHTML =
+        '<h3>Order ' + order.id + '</h3>'
+        + '<p style="color:var(--gray);margin-bottom:1rem;">Status: <strong>' + order.status + '</strong> &nbsp;|&nbsp; ' + new Date(order.date).toLocaleString() + '</p>'
+        + '<div style="margin-bottom:1rem;"><strong>Customer:</strong><br>' + order.customer.firstName + ' ' + order.customer.lastName + '<br>' + order.customer.email + '<br>' + order.customer.phone + '</div>'
+        + '<div style="margin-bottom:1rem;"><strong>Shipping:</strong><br>' + order.customer.address + ', ' + order.customer.city + ', ' + order.customer.state + ' ' + order.customer.zip + ', ' + order.customer.country + '</div>'
+        + '<h4 style="margin-bottom:0.5rem;">Items</h4>' + itemsHtml
+        + '<div style="display:flex;justify-content:space-between;padding-top:1rem;margin-top:0.5rem;border-top:2px solid var(--black);font-weight:700;font-size:1rem;">'
+        + '<span>Total</span><span>' + FASHION_AVENUE.formatPrice(order.total) + '</span></div>';
+
+      document.getElementById('order-modal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('order-modal').classList.remove('active');
+    }
+
+    document.getElementById('order-modal').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+
+    renderOrders();
+  }
+</script>
+</body>
+</html>

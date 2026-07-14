@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — Fashion Avenue</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="css/style.css">
+<header class="header">
+  <div class="header-top"><span class="promo-pill">Limited-Time Offer</span><span>Up to 20% off the Gold Edit · Secure checkout with protected payments</span><span data-promo-countdown>Ends in 03:00:00</span></div>
+  <div class="header-main">
+    <a href="index.html" class="logo"><img src="images/logo.jpeg" alt="Fashion Avenue" class="logo-img">Fashion Avenue</a>
+    <nav class="nav" id="nav">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="shop.html" class="nav-link">Shop</a>
+      <a href="cart.html" class="nav-link">Cart</a>
+    </nav>
+    <div class="nav-actions">
+      <a href="cart.html" class="nav-icon" data-cart-toggle title="Cart">&#128722;<span class="cart-count" style="display:none">0</span></a>
+      <div class="nav-user">
+        <span class="nav-user-name" style="display:none;"></span>
+        <a href="login.html" class="nav-icon login-link" style="font-size:0.82rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Sign In</a>
+        <button class="logout-btn" style="display:none;" onclick="handleLogout()">Logout</button>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<div class="cart-drawer-backdrop" id="cart-drawer-backdrop"></div>
+<aside class="cart-drawer" id="cart-drawer" aria-hidden="true">
+  <div class="cart-drawer-header">
+    <h3>Your Bag</h3>
+    <button class="cart-drawer-close" id="cart-drawer-close" aria-label="Close cart">×</button>
+  </div>
+  <div class="cart-drawer-body"></div>
+  <div class="cart-drawer-footer">
+    <div class="cart-drawer-summary"><span>Estimated total</span><strong id="drawer-total">$0.00</strong></div>
+    <a href="cart.html" class="btn btn-primary btn-block">View Bag</a>
+  </div>
+</aside>
+
+<section class="checkout">
+  <div class="container">
+    <h1 style="font-size:2rem;margin-bottom:2rem;">Checkout</h1>
+    <div class="checkout-grid" id="checkout-content">
+      <p>Loading...</p>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom"><span>&copy; 2026 Fashion Avenue. All rights reserved.</span><span>Luxury Fashion House</span></div>
+  </div>
+</footer>
+
+<script src="js/auth.js"></script>
+<script src="js/store.js"></script>
+<script>
+  function updateAuthUI() {
+    var user = FA_AUTH.getCurrentUser();
+    if (user) {
+      var nameEl = document.querySelector('.nav-user-name');
+      nameEl.textContent = user.name;
+      nameEl.style.display = 'inline';
+      document.querySelector('.login-link').style.display = 'none';
+      document.querySelector('.logout-btn').style.display = 'inline';
+    } else {
+      document.querySelector('.nav-user-name').style.display = 'none';
+      document.querySelector('.login-link').style.display = 'inline';
+      document.querySelector('.logout-btn').style.display = 'none';
+    }
+  }
+
+  function handleLogout() {
+    FA_AUTH.logout();
+    updateAuthUI();
+    window.location.href = 'login.html';
+  }
+
+  updateAuthUI();
+  FA_AUTH.requireAuth();
+
+  document.getElementById('hamburger').addEventListener('click', function() {
+    document.getElementById('nav').classList.toggle('open');
+  });
+
+  updateAuthUI();
+
+  var cart = FASHION_AVENUE.getCart();
+  if (cart.length === 0) {
+    document.getElementById('checkout-content').innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:3rem;"><h2>Your cart is empty</h2><p style="color:var(--gray);margin:1rem 0;">Add items to your cart before checking out.</p><a href="shop.html" class="btn btn-primary">Shop Now</a></div>';
+  } else {
+    var subtotal = FASHION_AVENUE.cartSubtotal();
+    var tax = subtotal * 0.08;
+    var shipping = 12.5;
+    var total = subtotal + tax + shipping;
+
+    var orderItems = '';
+    cart.forEach(function(item) {
+      orderItems += '<div class="order-item"><img src="' + item.image + '" alt="' + item.name + '"><div class="order-item-info"><h4>' + item.name + '</h4><span>Size: ' + item.size + ' × ' + item.qty + '</span></div><span style="margin-left:auto;font-weight:600;">' + FASHION_AVENUE.formatPrice(item.price * item.qty) + '</span></div>';
+    });
+
+    document.getElementById('checkout-content').innerHTML =
+      '<div class="checkout-form"><h2>Shipping Information</h2><form id="checkout-form" onsubmit="placeOrder(event)">'
+      + '<div class="shipping-options">'
+      + '<label class="shipping-option"><span><strong>Express Delivery</strong><br><small>Arrives in 2–3 business days</small></span><span>$12.50</span><input type="radio" name="shipping" checked></label>'
+      + '<label class="shipping-option"><span><strong>Priority Delivery</strong><br><small>Arrives tomorrow with signature</small></span><span>$24.00</span><input type="radio" name="shipping"></label>'
+      + '</div>'
+      + '<div class="form-row"><div class="form-group"><label>First Name</label><input type="text" name="firstName" required></div><div class="form-group"><label>Last Name</label><input type="text" name="lastName" required></div></div>'
+      + '<div class="form-group"><label>Email</label><input type="email" name="email" required></div>'
+      + '<div class="form-group"><label>Phone</label><input type="tel" name="phone" required></div>'
+      + '<div class="form-group"><label>Address</label><input type="text" name="address" required></div>'
+      + '<div class="form-row"><div class="form-group"><label>City</label><input type="text" name="city" required></div><div class="form-group"><label>State</label><input type="text" name="state" required></div></div>'
+      + '<div class="form-row"><div class="form-group"><label>ZIP Code</label><input type="text" name="zip" required></div><div class="form-group"><label>Country</label><select name="country"><option>United States</option><option>Canada</option><option>United Kingdom</option><option>Australia</option></select></div></div>'
+      + '<h2 style="margin-top:2rem;">Payment</h2>'
+      + '<div class="payment-card">'
+      + '<div class="form-group"><label>Cardholder Name</label><input type="text" placeholder="Jane Doe" required></div>'
+      + '<div class="form-group"><label>Card Number</label><input type="text" placeholder="1234 5678 9012 3456" required></div>'
+      + '<div class="form-row"><div class="form-group"><label>Expiry</label><input type="text" placeholder="MM/YY" required></div><div class="form-group"><label>CVC</label><input type="text" placeholder="123" required></div></div>'
+      + '</div>'
+      + '<button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:1rem;">Place Order — ' + FASHION_AVENUE.formatPrice(total) + '</button>'
+      + '</form></div>'
+      + '<div class="order-summary"><h3>Order Summary</h3>' + orderItems
+      + '<div class="summary-row"><span>Subtotal</span><span>' + FASHION_AVENUE.formatPrice(subtotal) + '</span></div>'
+      + '<div class="summary-row"><span>Shipping</span><span>$12.50</span></div>'
+      + '<div class="summary-row"><span>Tax (8%)</span><span>' + FASHION_AVENUE.formatPrice(tax) + '</span></div>'
+      + '<div class="summary-row total"><span>Total</span><span>' + FASHION_AVENUE.formatPrice(total) + '</span></div>'
+      + '</div>';
+  }
+
+  async function placeOrder(event) {
+    event.preventDefault();
+    var form = document.getElementById('checkout-form');
+    var customer = {
+      firstName: form.firstName.value,
+      lastName: form.lastName.value,
+      email: form.email.value,
+      phone: form.phone.value,
+      address: form.address.value,
+      city: form.city.value,
+      state: form.state.value,
+      zip: form.zip.value,
+      country: form.country.value
+    };
+    var order = await FASHION_AVENUE.placeOrder(customer);
+    if (order) {
+      window.location.href = 'order-confirmation.html?id=' + order.id;
+    }
+  }
+</script>
+</body>
+</html>

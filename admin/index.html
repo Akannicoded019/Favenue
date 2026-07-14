@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Fashion Avenue</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="admin-body">
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <a href="../index.html" class="logo" style="color:var(--gold);font-size:1.3rem;">Fashion Avenue</a>
+    <nav class="admin-nav">
+      <a href="index.html" class="active">Dashboard</a>
+      <a href="products.html">Products</a>
+      <a href="orders.html">Orders</a>
+      <a href="../index.html" style="margin-top:1.5rem;opacity:0.5;">← Back to Store</a>
+    </nav>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>Dashboard</h1>
+    </div>
+    <div class="stat-cards">
+      <div class="stat-card">
+        <h3>Total Products</h3>
+        <div class="stat-value" id="stat-products">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>Total Orders</h3>
+        <div class="stat-value" id="stat-orders">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>Revenue</h3>
+        <div class="stat-value" id="stat-revenue">$0.00</div>
+      </div>
+      <div class="stat-card">
+        <h3>Pending Orders</h3>
+        <div class="stat-value" id="stat-pending">0</div>
+      </div>
+    </div>
+
+    <h2 style="font-size:1.2rem;margin-bottom:1rem;">Recent Orders</h2>
+    <div style="overflow-x:auto;">
+      <table class="data-table">
+        <thead>
+          <tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th></tr>
+        </thead>
+        <tbody id="recent-orders"></tbody>
+      </table>
+    </div>
+    <p id="no-orders-msg" style="text-align:center;padding:2rem;color:var(--gray);display:none;">No orders yet.</p>
+
+    <div style="margin-top:2rem;">
+      <h2 style="font-size:1.2rem;margin-bottom:1rem;">Quick Actions</h2>
+      <div style="display:flex;gap:1rem;">
+        <a href="products.html" class="btn btn-primary">Manage Products</a>
+        <a href="orders.html" class="btn btn-outline">View All Orders</a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../js/auth.js"></script>
+<script src="../js/store.js"></script>
+<script>
+  if (FA_AUTH.requireAdmin()) {
+    async function renderDashboard() {
+      var orders = await FASHION_AVENUE.refreshOrders();
+      var products = FASHION_AVENUE.products;
+
+      document.getElementById('stat-products').textContent = products.length;
+      document.getElementById('stat-orders').textContent = orders.length;
+
+      var revenue = orders.filter(function(o) { return o.status !== 'Cancelled'; }).reduce(function(sum, o) { return sum + o.total; }, 0);
+      document.getElementById('stat-revenue').textContent = FASHION_AVENUE.formatPrice(revenue);
+
+      var pending = orders.filter(function(o) { return o.status === 'Pending' || o.status === 'Confirmed'; }).length;
+      document.getElementById('stat-pending').textContent = pending;
+
+      var tbody = document.getElementById('recent-orders');
+      tbody.innerHTML = '';
+      if (orders.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--gray);">No orders yet.</td></tr>';
+        return;
+      }
+
+      var recent = orders.slice(0, 5);
+      recent.forEach(function(o) {
+        var date = new Date(o.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        var row = document.createElement('tr');
+        row.innerHTML = '<td><strong>' + o.id + '</strong></td>'
+          + '<td>' + o.customer.firstName + ' ' + o.customer.lastName + '</td>'
+          + '<td>' + o.items.length + '</td>'
+          + '<td>' + FASHION_AVENUE.formatPrice(o.total) + '</td>'
+          + '<td><span style="color:var(--gold);font-weight:600;">' + o.status + '</span></td>'
+          + '<td>' + date + '</td>';
+        tbody.appendChild(row);
+      });
+    }
+
+    Promise.all([FASHION_AVENUE.loadCatalog(), FASHION_AVENUE.refreshOrders()]).then(renderDashboard).catch(renderDashboard);
+  }
+</script>
+</body>
+</html>

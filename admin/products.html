@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products — Admin — Fashion Avenue</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="admin-body">
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <a href="../index.html" class="logo" style="color:var(--gold);font-size:1.3rem;">Fashion Avenue</a>
+    <nav class="admin-nav">
+      <a href="index.html">Dashboard</a>
+      <a href="products.html" class="active">Products</a>
+      <a href="orders.html">Orders</a>
+      <a href="../index.html" style="margin-top:1.5rem;opacity:0.5;">← Back to Store</a>
+    </nav>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>Products</h1>
+      <button class="btn btn-primary" onclick="showAddForm()">+ Add Product</button>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table class="data-table">
+        <thead>
+          <tr><th>ID</th><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Badge</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="products-table"></tbody>
+      </table>
+    </div>
+
+    <!-- Add/Edit Form Modal -->
+    <div class="modal-overlay" id="product-modal">
+      <div class="modal">
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+        <h3 id="modal-title">Add Product</h3>
+        <form id="product-form" onsubmit="saveProduct(event)" class="admin-form" style="box-shadow:none;padding:0;">
+          <input type="hidden" id="product-id" value="">
+          <div class="form-group"><label>Name</label><input type="text" id="prod-name" required></div>
+          <div class="form-group"><label>Category</label>
+            <select id="prod-category" required>
+              <option value="">Select...</option>
+              <option value="dresses">Dresses</option>
+              <option value="blazers">Blazers</option>
+              <option value="outerwear">Outerwear</option>
+              <option value="tops">Tops</option>
+              <option value="trousers">Trousers</option>
+              <option value="skirts">Skirts</option>
+              <option value="shoes">Shoes</option>
+              <option value="accessories">Accessories</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Price ($)</label><input type="number" id="prod-price" step="0.01" min="1" required></div>
+          <div class="form-group"><label>Original Price ($) (optional)</label><input type="number" id="prod-original" step="0.01" min="0"></div>
+          <div class="form-group"><label>Badge</label>
+            <select id="prod-badge"><option value="">None</option><option value="new">New</option><option value="sale">Sale</option></select>
+          </div>
+          <div class="form-group"><label>Sizes (comma-separated, e.g. S,M,L,XL)</label><input type="text" id="prod-sizes" required></div>
+          <div class="form-group"><label>Image URL</label><input type="url" id="prod-image" required></div>
+          <div class="form-group"><label>Description</label><textarea id="prod-desc" rows="3" style="width:100%;padding:0.7rem;border:2px solid var(--border);border-radius:var(--radius);font-size:0.9rem;" required></textarea></div>
+          <button type="submit" class="btn btn-primary btn-block">Save Product</button>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../js/auth.js"></script>
+<script src="../js/store.js"></script>
+<script>
+  if (FA_AUTH.requireAdmin()) {
+    async function reloadProducts() {
+      await FASHION_AVENUE.loadCatalog();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      var all = FASHION_AVENUE.products || [];
+      var tbody = document.getElementById('products-table');
+      tbody.innerHTML = '';
+      if (all.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--gray);">No products available.</td></tr>';
+        return;
+      }
+      all.forEach(function(p) {
+        var row = document.createElement('tr');
+        row.innerHTML =
+          '<td>' + p.id + '</td>'
+          + '<td><img src="' + p.image + '" alt="' + p.name + '" style="width:50px;height:65px;object-fit:cover;border-radius:4px;"></td>'
+          + '<td>' + p.name + '</td>'
+          + '<td>' + p.category + '</td>'
+          + '<td>' + FASHION_AVENUE.formatPrice(p.price) + '</td>'
+          + '<td>' + (p.badge || '—') + '</td>'
+          + '<td><button class="btn btn-sm btn-outline" onclick="editProduct(' + p.id + ')">Edit</button> <button class="btn btn-sm btn-danger" onclick="deleteProduct(' + p.id + ')">Delete</button></td>';
+        tbody.appendChild(row);
+      });
+    }
+
+    function showAddForm() {
+      document.getElementById('modal-title').textContent = 'Add Product';
+      document.getElementById('product-id').value = '';
+      document.getElementById('prod-name').value = '';
+      document.getElementById('prod-category').value = '';
+      document.getElementById('prod-price').value = '';
+      document.getElementById('prod-original').value = '';
+      document.getElementById('prod-badge').value = '';
+      document.getElementById('prod-sizes').value = '';
+      document.getElementById('prod-image').value = '';
+      document.getElementById('prod-desc').value = '';
+      document.getElementById('product-modal').classList.add('active');
+    }
+
+    function editProduct(id) {
+      var p = FASHION_AVENUE.products.find(function(product) { return Number(product.id) === Number(id); });
+      if (!p) return;
+      document.getElementById('modal-title').textContent = 'Edit Product';
+      document.getElementById('product-id').value = p.id;
+      document.getElementById('prod-name').value = p.name;
+      document.getElementById('prod-category').value = p.category;
+      document.getElementById('prod-price').value = p.price;
+      document.getElementById('prod-original').value = p.originalPrice || '';
+      document.getElementById('prod-badge').value = p.badge || '';
+      document.getElementById('prod-sizes').value = Array.isArray(p.sizes) ? p.sizes.join(',') : p.sizes;
+      document.getElementById('prod-image').value = p.image;
+      document.getElementById('prod-desc').value = p.desc;
+      document.getElementById('product-modal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('product-modal').classList.remove('active');
+    }
+
+    async function saveProduct(event) {
+      event.preventDefault();
+      var id = parseInt(document.getElementById('product-id').value, 10);
+      var payload = {
+        name: document.getElementById('prod-name').value,
+        category: document.getElementById('prod-category').value,
+        price: parseFloat(document.getElementById('prod-price').value),
+        originalPrice: document.getElementById('prod-original').value ? parseFloat(document.getElementById('prod-original').value) : null,
+        badge: document.getElementById('prod-badge').value || null,
+        sizes: document.getElementById('prod-sizes').value.split(',').map(function(s) { return s.trim(); }),
+        image: document.getElementById('prod-image').value,
+        desc: document.getElementById('prod-desc').value,
+      };
+
+      try {
+        if (id) {
+          await FASHION_AVENUE.editProduct(id, payload);
+          FASHION_AVENUE.showToast('Product updated successfully.');
+        } else {
+          await FASHION_AVENUE.createProduct(payload);
+          FASHION_AVENUE.showToast('Product created successfully.');
+        }
+        closeModal();
+        await reloadProducts();
+      } catch (error) {
+        FASHION_AVENUE.showToast(error.message || 'Unable to save product.');
+      }
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm('Delete this product?')) return;
+      try {
+        await FASHION_AVENUE.removeProduct(id);
+        await reloadProducts();
+        FASHION_AVENUE.showToast('Product deleted successfully.');
+      } catch (error) {
+        FASHION_AVENUE.showToast(error.message || 'Unable to delete product.');
+      }
+    }
+
+    document.getElementById('product-modal').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+
+    reloadProducts();
+  }
+</script>
+</body>
+</html>

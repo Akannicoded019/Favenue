@@ -1,0 +1,166 @@
+{
+  "users": [
+    {
+      "id": "admin-1",
+      "email": "admin@fashionavenue.com",
+      "password": "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9",
+      "name": "Admin",
+      "role": "admin",
+      "token": "00e6a1412380d3d6905298f4a23c7f083e9d71cc8b00cba2"
+    },
+    {
+      "id": "user-1783933133192",
+      "email": "akannicoded09@gmail.com",
+      "password": "69ef0e5ef70e34a96be703fc61d3b6b732e2fac6dd639276de4c4e7f18c42fc7",
+      "name": "nmmn",
+      "role": "customer",
+      "token": "6fecf489b4d21ef5c47867c9c7a2850e53ab1ee06e2798fc"
+    }
+  ],
+  "orders": [],
+  "products": [
+    {
+      "id": 1,
+      "name": "Tailored Wool Blazer",
+      "category": "blazers",
+      "price": 289,
+      "originalPrice": 420,
+      "badge": "new",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "https://images.unsplash.com/photo-1593030761757-71fae45fa0e7?w=600&q=80",
+      "desc": "Impeccably tailored wool blazer with a sleek silhouette."
+    },
+    {
+      "id": 2,
+      "name": "Silk Evening Gown",
+      "category": "dresses",
+      "price": 495,
+      "originalPrice": null,
+      "badge": "new",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "image": "https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=600&q=80",
+      "desc": "Floor-length silk evening gown with a dramatic open back."
+    },
+    {
+      "id": 3,
+      "name": "Cashmere Turtleneck",
+      "category": "tops",
+      "price": 198,
+      "originalPrice": 275,
+      "badge": "sale",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=600&q=80",
+      "desc": "Ultra-soft pure cashmere turtleneck in a relaxed fit."
+    },
+    {
+      "id": 4,
+      "name": "Leather Ankle Boots",
+      "category": "shoes",
+      "price": 340,
+      "originalPrice": null,
+      "badge": null,
+      "sizes": [
+        "36",
+        "37",
+        "38",
+        "39",
+        "40",
+        "41"
+      ],
+      "image": "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?w=600&q=80",
+      "desc": "Handcrafted Italian leather ankle boots."
+    },
+    {
+      "id": 5,
+      "name": "Structured Tote Bag",
+      "category": "accessories",
+      "price": 560,
+      "originalPrice": 700,
+      "badge": "sale",
+      "sizes": [
+        "One Size"
+      ],
+      "image": "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=600&q=80",
+      "desc": "Architectural tote in textured calfskin leather."
+    },
+    {
+      "id": 6,
+      "name": "Pleated Wide-Leg Trousers",
+      "category": "trousers",
+      "price": 225,
+      "originalPrice": null,
+      "badge": "new",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&q=80",
+      "desc": "Fluid wide-leg trousers with sharp front pleats."
+    },
+    {
+      "id": 7,
+      "name": "Double-Breasted Coat",
+      "category": "outerwear",
+      "price": 650,
+      "originalPrice": 820,
+      "badge": "sale",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "https://images.unsplash.com/photo-1539533113208-f6df8cc8b543?w=600&q=80",
+      "desc": "Statement double-breasted coat in heavyweight wool-cashmere blend."
+    },
+    {
+      "id": 8,
+      "name": "Gold Chain Necklace",
+      "category": "accessories",
+      "price": 185,
+      "originalPrice": null,
+      "badge": null,
+      "sizes": [
+        "One Size"
+      ],
+      "image": "https://images.unsplash.com/photo-1599643478518-a530e6421a56?w=600&q=80",
+      "desc": "Bold 18k gold-plated chain necklace."
+    }
+  ],
+  "categories": [
+    {
+      "name": "Dresses",
+      "slug": "dresses"
+    },
+    {
+      "name": "Blazers",
+      "slug": "blazers"
+    },
+    {
+      "name": "Outerwear",
+      "slug": "outerwear"
+    },
+    {
+      "name": "Accessories",
+      "slug": "accessories"
+    }
+  ]
+}
